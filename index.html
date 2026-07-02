@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Legends of TNL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="start" class="start">
+  <div class="mark">TNL</div>
+  <h1>Legends of TNL</h1>
+  <p>A The NoNameLess Interactive Experience</p>
+  <button id="startBtn">START</button>
+  <small>左側搖桿移動，右側 ATTACK 攻擊。</small>
+</div>
+
+<div id="game" class="game hide">
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div>HP <span id="hp">100</span></div>
+    <div>LV <span id="lv">1</span></div>
+    <div>EXP <span id="exp">0</span></div>
+  </div>
+  <div id="msg">TNL Plaza</div>
+  <div id="joy"><div id="stick"></div></div>
+  <button id="atk">ATTACK</button>
+  <button id="restart" class="hide">RESTART</button>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
