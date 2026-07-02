@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Legends of TNL v0.3 Alpha</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050608;color:#f5f1e8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans TC",sans-serif;touch-action:none;user-select:none}
+.hide{display:none!important}
+#start{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 34%,rgba(201,179,126,.16),transparent 35%),linear-gradient(#101318,#050608)}
+.mark{border:1px solid #c9b37e;border-radius:18px;color:#c9b37e;padding:12px 22px;letter-spacing:8px;font-weight:900;margin-bottom:18px}
+h1{font-size:clamp(42px,12vw,84px);margin:0;letter-spacing:-2px}
+p{color:#c9b37e;margin:12px 0 24px;line-height:1.6}
+button{border:0;border-radius:18px;font-weight:900;letter-spacing:1px}
+#startBtn{width:260px;height:58px;background:#c9b37e;color:#07080a;font-size:18px}
+#game{position:relative;width:100vw;height:100vh;background:#050608}
+canvas{width:100vw;height:100vh;display:block}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:8px;right:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;pointer-events:none;z-index:5}
+.hud div{height:38px;padding:9px 7px;border:1px solid rgba(201,179,126,.28);border-radius:13px;background:rgba(8,9,11,.72);backdrop-filter:blur(10px);font-size:11px;text-align:center;white-space:nowrap}
+.hud span{color:#c9b37e;font-weight:900;margin-left:3px}
+#quest{position:fixed;top:max(54px,calc(env(safe-area-inset-top) + 48px));left:8px;right:8px;height:40px;padding:7px 10px;border:1px solid rgba(201,179,126,.22);border-radius:13px;background:rgba(8,9,11,.56);backdrop-filter:blur(10px);font-size:11px;color:#d7d2c6;z-index:5;pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#quest b{color:#c9b37e}
+#msg{position:fixed;left:50%;top:max(98px,calc(env(safe-area-inset-top) + 92px));transform:translateX(-50%);max-width:88vw;padding:10px 14px;border:1px solid rgba(201,179,126,.28);border-radius:14px;background:rgba(8,9,11,.84);backdrop-filter:blur(10px);color:#f5f1e8;font-size:13px;line-height:1.55;z-index:9;text-align:center}
+#joy{position:fixed;left:18px;bottom:max(18px,env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;border:1px solid rgba(245,241,232,.14);background:rgba(245,241,232,.08);backdrop-filter:blur(10px);z-index:6}
+#stick{position:absolute;left:36px;top:36px;width:46px;height:46px;border-radius:50%;background:#c9b37e;box-shadow:0 12px 30px rgba(0,0,0,.42)}
+#atk{position:fixed;right:18px;bottom:max(26px,env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:#c9b37e;color:#07080a;z-index:6;font-size:12px}
+#act{position:fixed;right:28px;bottom:max(138px,calc(env(safe-area-inset-bottom) + 132px));width:84px;height:50px;background:rgba(245,241,232,.92);color:#07080a;z-index:6}
+#bag{position:fixed;right:122px;bottom:max(46px,env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;background:rgba(8,9,11,.72);border:1px solid rgba(201,179,126,.32);color:#c9b37e;z-index:6}
+#mapBtn{position:fixed;right:190px;bottom:max(46px,env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;background:rgba(8,9,11,.72);border:1px solid rgba(201,179,126,.32);color:#c9b37e;z-index:6}
+#restart{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);height:54px;width:170px;background:#c9b37e;color:#07080a;z-index:9}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,90vw);max-height:74vh;overflow:auto;padding:18px;border:1px solid rgba(201,179,126,.35);border-radius:22px;background:rgba(8,9,11,.94);backdrop-filter:blur(14px);z-index:10;box-shadow:0 22px 60px rgba(0,0,0,.5)}
+.panel h2{margin:0 0 12px;color:#c9b37e}
+.item{display:flex;justify-content:space-between;border-bottom:1px solid rgba(245,241,232,.1);padding:10px 0;font-size:14px;gap:10px}
+.close{width:100%;height:44px;margin-top:14px;background:#c9b37e;color:#08090b}
+@media(max-height:600px){#joy{width:102px;height:102px}#stick{width:40px;height:40px;left:31px;top:31px}#atk{width:88px;height:88px}.hud div{height:34px;padding:7px 4px;font-size:10px}#quest{top:48px}}
+</style>
+</head>
+<body>
+<section id="start">
+  <div class="mark">TNL</div>
+  <h1>Legends of TNL</h1>
+  <p>A The NoNameLess Interactive Experience<br>V0.3 Alpha</p>
+  <button id="startBtn">START</button>
+  <p style="color:#8d939c;font-size:13px">新增：Records 室內地圖、商店、任務流程、手機 HUD 重排。</p>
+</section>
+
+<section id="game" class="hide">
+  <canvas id="c"></canvas>
+  <div class="hud">
+    <div>HP <span id="hp">100</span></div>
+    <div>LV <span id="lv">1</span></div>
+    <div>EXP <span id="exp">0</span></div>
+    <div>COIN <span id="coin">0</span></div>
+  </div>
+  <div id="quest"><b>QUEST</b> <span id="questTxt">與 CIAN 對話</span></div>
+  <div id="msg" class="hide"></div>
+  <div id="joy"><div id="stick"></div></div>
+  <button id="atk">ATTACK</button>
+  <button id="act">TALK</button>
+  <button id="bag">BAG</button>
+  <button id="mapBtn">MAP</button>
+  <button id="restart" class="hide">RESET</button>
+  <div id="panel" class="panel hide"></div>
+</section>
+
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const start=document.getElementById('start'),game=document.getElementById('game'),msg=document.getElementById('msg'),panel=document.getElementById('panel');
+const hpEl=document.getElementById('hp'),lvEl=document.getElementById('lv'),expEl=document.getElementById('exp'),coinEl=document.getElementById('coin'),questTxt=document.getElementById('questTxt');
+const joy=document.getElementById('joy'),stick=document.getElementById('stick');
+let W=0,H=0,DPR=1,run=false,last=0,flash=0,msgTime=0,keys=new Set(),parts=[];
+let scene='plaza';
+const worlds={plaza:{w:2400,h:1800},records:{w:1200,h:820}};
+const p={x:1180,y:920,r:24,spd:255,hp:120,max:120,lv:1,exp:0,need:100,coin:0,cd:0,fx:1,fy:0};
+let inv={signalShard:0,coffee:1,record:0,keycard:0,tonic:0};
+let state={quest:0,kills:0,recordsOpen:false,boss:false};
+let enemies=[],drops=[],j={on:false,id:null,dx:0,dy:0};
+
+const buildings=[
+{x:120,y:120,w:440,h:220,t:'The NoNameLess Records',id:'records'},
+{x:1840,y:120,w:420,h:220,t:'CIANTANG CAFE',id:'cafe'},
+{x:130,y:1390,w:420,h:200,t:'KIYORA HOUSE',id:'kiyora'},
+{x:1840,y:1390,w:420,h:200,t:'GALLERY',id:'gallery'},
+{x:1080,y:780,w:260,h:260,t:'FOUNTAIN',id:'fountain'}
+];
+const plazaNPC=[
+{x:930,y:690,r:22,n:'CIAN',role:'main',text:['城市裡的 Noise 正在擴散。','先清掉 3 個 Noise，帶回 Signal Shard。']},
+{x:1450,y:1080,r:22,n:'VALE',role:'info',text:['Records 的燈還亮著。','如果受傷，CianTang Café 可以買咖啡。']},
+{x:1960,y:460,r:22,n:'CALA',role:'shop',text:['一杯 Coffee：10 Coin。','可以恢復 35 HP。']}
+];
+const recordsNPC=[
+{x:360,y:360,r:22,n:'LUCA',role:'records',text:['歡迎來到 Records。','發行中心仍然被 Echo 干擾。']},
+{x:870,y:420,r:22,n:'NOAH',role:'records',text:['Studio A 還沒開放。','下一版會加入錄音室任務。']}
+];
+
+function size(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',size);size();
+
+document.getElementById('startBtn').onclick=()=>{start.classList.add('hide');game.classList.remove('hide');load();run=true;last=performance.now();requestAnimationFrame(loop);say('v0.3 Alpha。先找 CIAN。',2400)}
+document.getElementById('restart').onclick=()=>{localStorage.removeItem('tnl_save_v03');location.reload()}
+
+function fresh(){scene='plaza';p.x=1180;p.y=920;enemies=[E(760,620,'Noise'),E(1580,600,'Static'),E(1140,1320,'Echo'),E(1830,980,'Noise')];drops=[]}
+function E(x,y,t){return{x,y,t,r:21,hp:70,max:70,spd:88+Math.random()*40,hit:0,dead:false}}
+function currentWorld(){return worlds[scene]}
+function currentNPC(){return scene==='plaza'?plazaNPC:recordsNPC}
+function currentObs(){return scene==='plaza'?buildings:[{x:80,y:80,w:1040,h:90,t:'FRONT DESK'},{x:80,y:650,w:1040,h:90,t:'EXIT WALL'},{x:500,y:270,w:210,h:160,t:'DISPLAY'}]}
+
+function save(){localStorage.setItem('tnl_save_v03',JSON.stringify({scene,p,inv,state,enemies:enemies.map(e=>({x:e.x,y:e.y,t:e.t,hp:e.hp,dead:e.dead})),drops}))}
+function load(){let s=localStorage.getItem('tnl_save_v03');if(!s){fresh();return}try{let d=JSON.parse(s);scene=d.scene||'plaza';Object.assign(p,d.p);inv=d.inv||inv;state=d.state||state;enemies=(d.enemies||[]).map(e=>Object.assign(E(e.x,e.y,e.t),{hp:e.hp,dead:e.dead}));drops=d.drops||[];if(!enemies.length&&scene==='plaza')fresh()}catch{fresh()}}
+setInterval(()=>{if(run)save()},3000);
+
+function say(t,ms=1800){msg.innerHTML=t;msg.classList.remove('hide');msgTime=ms}
+function loop(now){let dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();if(run)requestAnimationFrame(loop)}
+
+function update(dt){
+ if(msgTime>0){msgTime-=dt*1000;if(msgTime<=0)msg.classList.add('hide')}
+ if(p.hp<=0){ui();return}
+ if(p.cd>0)p.cd-=dt;if(flash>0)flash-=dt;
+ let mx=j.dx,my=j.dy;if(keys.has('ArrowLeft')||keys.has('KeyA'))mx--;if(keys.has('ArrowRight')||keys.has('KeyD'))mx++;if(keys.has('ArrowUp')||keys.has('KeyW'))my--;if(keys.has('ArrowDown')||keys.has('KeyS'))my++;
+ let l=Math.hypot(mx,my);if(l>.12){mx/=Math.max(1,l);my/=Math.max(1,l);p.fx=mx;p.fy=my;move(p,mx*p.spd*dt,my*p.spd*dt)}
+ if(scene==='plaza'){for(const e of enemies){if(e.dead)continue;if(e.hit>0)e.hit-=dt;let dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);if(d<520&&d>0)move(e,dx/d*e.spd*dt,dy/d*e.spd*dt);if(d<p.r+e.r+2){p.hp-=18*dt;if(p.hp<=0){p.hp=0;say('SIGNAL LOST — 請重新開始。',999999);document.getElementById('restart').classList.remove('hide')}}}}
+ for(const d of drops){if(!d.got&&Math.hypot(p.x-d.x,p.y-d.y)<42){d.got=true;if(d.type==='coin')p.coin+=d.n;if(d.type==='shard')inv.signalShard++;say('取得 '+(d.type==='coin'?d.n+' Coin':'Signal Shard'),900)}}
+ for(const q of parts){q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt}parts=parts.filter(q=>q.life>0);questUpdate();ui()
+}
+
+function questUpdate(){questTxt.textContent=state.quest===0?'與 CIAN 對話':state.quest===1?'清除 Noise：'+state.kills+'/3':state.quest===2?'回去找 CIAN':state.quest===3?'進入 The NoNameLess Records':'探索 Records'}
+function ui(){hpEl.textContent=Math.ceil(p.hp);lvEl.textContent=p.lv;expEl.textContent=p.exp;coinEl.textContent=p.coin}
+
+function blocked(o){return currentObs().some(b=>o.x+o.r>b.x&&o.x-o.r<b.x+b.w&&o.y+o.r>b.y&&o.y-o.r<b.y+b.h)}
+function move(o,dx,dy){let w=currentWorld(),ox=o.x,oy=o.y;o.x=Math.max(o.r,Math.min(w.w-o.r,o.x+dx));if(blocked(o))o.x=ox;o.y=Math.max(o.r,Math.min(w.h-o.r,o.y+dy));if(blocked(o))o.y=oy}
+
+function attack(){if(p.hp<=0||p.cd>0)return;p.cd=.30;flash=.12;let ax=p.x+p.fx*82,ay=p.y+p.fy*82,hit=false;if(scene==='plaza'){for(const e of enemies){if(e.dead)continue;if(Math.hypot(e.x-ax,e.y-ay)<70){e.hp-=38;e.hit=.16;hit=true;spark(e.x,e.y,'#f5f1e8',16);if(e.hp<=0){e.dead=true;state.kills++;drops.push({x:e.x,y:e.y,type:'coin',n:8+Math.floor(Math.random()*9),got:false});drops.push({x:e.x+22,y:e.y+8,type:'shard',got:false});gain(45);say(e.t+' 已靜音。');if(state.quest===1&&state.kills>=3)state.quest=2}}}}if(!hit)spark(ax,ay,'#c9b37e',6);save()}
+function gain(n){p.exp+=n;while(p.exp>=p.need){p.exp-=p.need;p.lv++;p.need=Math.floor(p.need*1.3);p.max+=15;p.hp=p.max;say('LEVEL '+p.lv+' — 訊號增幅完成。',1900)}}
+
+function talk(){
+ let near=currentNPC().find(n=>Math.hypot(n.x-p.x,n.y-p.y)<85);
+ if(near){npcTalk(near);return}
+ if(scene==='plaza'){
+  let b=buildings.find(b=>Math.hypot(p.x-(b.x+b.w/2),p.y-(b.y+b.h/2))<220);
+  if(b&&b.id==='records'){if(state.recordsOpen){enterRecords()}else say('Records 尚未開放。先完成 CIAN 任務。',1500);return}
+  if(b&&b.id==='cafe'){shop();return}
+ } else {
+  if(p.y>610){scene='plaza';p.x=340;p.y=360;say('返回 TNL Plaza。',1200);save();return}
+ }
+ say('附近沒有可互動對象。',900)
+}
+function npcTalk(n){
+ if(n.role==='main'){
+  if(state.quest===0){state.quest=1;say('<b>CIAN</b><br>'+n.text.join('<br>'),2600)}
+  else if(state.quest===2){state.quest=3;state.recordsOpen=true;inv.record++;p.coin+=30;say('<b>CIAN</b><br>訊號恢復。Records 已開放。取得 TNL Record、Coin +30',2800)}
+  else if(state.quest>=3)say('<b>CIAN</b><br>去 Records 找 LUCA。',1800)
+  else say('<b>CIAN</b><br>Noise 還在廣場外圍。',1600)
+ } else if(n.role==='shop') shop();
+ else say('<b>'+n.n+'</b><br>'+n.text.join('<br>'),2200);
+ save()
+}
+function enterRecords(){scene='records';p.x=600;p.y=560;enemies=[];say('進入 The NoNameLess Records。',1500);save()}
+function shop(){panel.classList.remove('hide');panel.innerHTML='<h2>CIANTANG CAFE</h2><div class=item><span>Coffee：恢復 35 HP</span><b>10 Coin</b></div><button class=close onclick="buyCoffee()">BUY COFFEE</button><button class=close onclick="panel.classList.add(\\'hide\\')">CLOSE</button>'}
+function buyCoffee(){if(p.coin>=10){p.coin-=10;inv.coffee++;p.hp=Math.min(p.max,p.hp+35);say('購買 Coffee。HP +35',1200);panel.classList.add('hide');save()}else say('Coin 不足。',1000)}
+function openBag(){panel.classList.remove('hide');panel.innerHTML='<h2>Bag</h2><div class=item><span>Signal Shard</span><b>'+inv.signalShard+'</b></div><div class=item><span>TNL Record</span><b>'+inv.record+'</b></div><div class=item><span>Coffee</span><b>'+inv.coffee+'</b></div><div class=item><span>Coin</span><b>'+p.coin+'</b></div><button class=close onclick="useCoffee()">USE COFFEE</button><button class=close onclick="panel.classList.add(\\'hide\\')">CLOSE</button>'}
+function useCoffee(){if(inv.coffee>0){inv.coffee--;p.hp=Math.min(p.max,p.hp+35);say('使用 Coffee。HP +35',1200);openBag();save()}else say('沒有 Coffee。',900)}
+function openMap(){panel.classList.remove('hide');panel.innerHTML='<h2>Map</h2><div class=item><span>Current</span><b>'+scene.toUpperCase()+'</b></div><div class=item><span>Records</span><b>'+(state.recordsOpen?'OPEN':'LOCKED')+'</b></div><div class=item><span>Quest</span><b>'+questTxt.textContent+'</b></div><button class=close onclick="panel.classList.add(\\'hide\\')">CLOSE</button>'}
+function spark(px,py,col,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=50+Math.random()*140;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.24+Math.random()*.26,col,size:2+Math.random()*3})}}
+
+function draw(){let w=currentWorld(),cx=Math.max(0,Math.min(w.w-W,p.x-W/2)),cy=Math.max(0,Math.min(w.h-H,p.y-H/2));ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(-cx,-cy);scene==='plaza'?drawPlaza():drawRecords();drawDrops();drawNPC();if(scene==='plaza')drawEnemies();drawPlayer();if(flash>0)drawArc();drawParticles();ctx.restore();drawVig()}
+function drawBase(w,h){ctx.fillStyle='#0b0d10';ctx.fillRect(0,0,w,h);grid(40,w,h,'rgba(245,241,232,.032)');grid(160,w,h,'rgba(201,179,126,.055)')}
+function drawPlaza(){let w=worlds.plaza.w,h=worlds.plaza.h;drawBase(w,h);ctx.fillStyle='rgba(201,179,126,.075)';rr(650,450,1100,760,34);ctx.fill();ctx.strokeStyle='rgba(201,179,126,.24)';ctx.lineWidth=2;rr(650,450,1100,760,34);ctx.stroke();ctx.fillStyle='rgba(245,241,232,.055)';ctx.beginPath();ctx.arc(1210,930,125,0,7);ctx.fill();ctx.strokeStyle='rgba(201,179,126,.38)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(1210,930,118,0,7);ctx.stroke();ctx.fillStyle='#c9b37e';ctx.font='700 28px Arial';ctx.textAlign='center';ctx.fillText('TNL PLAZA',1200,535);drawBuildings(buildings)}
+function drawRecords(){drawBase(worlds.records.w,worlds.records.h);ctx.fillStyle='rgba(201,179,126,.08)';rr(70,70,1060,680,28);ctx.fill();ctx.strokeStyle='rgba(201,179,126,.3)';ctx.lineWidth=2;rr(70,70,1060,680,28);ctx.stroke();ctx.fillStyle='#c9b37e';ctx.font='700 28px Arial';ctx.textAlign='center';ctx.fillText('THE NONAMELESS RECORDS',600,145);drawBuildings(currentObs())}
+function drawBuildings(arr){for(const b of arr){ctx.fillStyle='#15181d';rr(b.x,b.y,b.w,b.h,18);ctx.fill();ctx.strokeStyle='rgba(201,179,126,.28)';ctx.lineWidth=2;rr(b.x,b.y,b.w,b.h,18);ctx.stroke();ctx.fillStyle='#f5f1e8';ctx.font='700 15px Arial';ctx.textAlign='center';ctx.fillText(b.t,b.x+b.w/2,b.y+b.h/2+5);ctx.fillStyle='rgba(201,179,126,.14)';ctx.fillRect(b.x+24,b.y+b.h-26,b.w-48,4)}}
+function grid(s,w,h,col){ctx.strokeStyle=col;ctx.lineWidth=1;for(let i=0;i<=w;i+=s){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,h);ctx.stroke()}for(let i=0;i<=h;i+=s){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(w,i);ctx.stroke()}}
+function drawNPC(){for(const n of currentNPC()){ctx.save();ctx.translate(n.x,n.y);ctx.fillStyle='#c9b37e';ctx.beginPath();ctx.arc(0,0,n.r+5,0,7);ctx.fill();ctx.fillStyle='#111318';ctx.beginPath();ctx.arc(0,0,n.r,0,7);ctx.fill();ctx.fillStyle='#f5f1e8';ctx.font='700 12px Arial';ctx.textAlign='center';ctx.fillText(n.n,0,-31);ctx.restore()}}
+function drawEnemies(){for(const e of enemies){if(e.dead)continue;ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle=e.hit>0?'#f5f1e8':'#2b2f37';ctx.beginPath();ctx.arc(0,0,e.r+5,0,7);ctx.fill();ctx.strokeStyle='#c9b37e';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,e.r+8,0,7);ctx.stroke();ctx.fillStyle='#f5f1e8';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(e.t,0,-32);ctx.fillStyle='rgba(245,241,232,.18)';ctx.fillRect(-26,29,52,5);ctx.fillStyle='#c9b37e';ctx.fillRect(-26,29,52*(e.hp/e.max),5);ctx.restore()}}
+function drawDrops(){for(const d of drops){if(d.got)continue;ctx.fillStyle=d.type==='coin'?'#c9b37e':'#f5f1e8';ctx.beginPath();ctx.arc(d.x,d.y,8,0,7);ctx.fill()}}
+function drawPlayer(){ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#050608';ctx.beginPath();ctx.arc(0,0,29,0,7);ctx.fill();ctx.strokeStyle='#f5f1e8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,25,0,7);ctx.stroke();ctx.fillStyle='#c9b37e';ctx.beginPath();ctx.arc(p.fx*13,p.fy*13,6,0,7);ctx.fill();ctx.restore()}
+function drawArc(){let ax=p.x+p.fx*84,ay=p.y+p.fy*84;ctx.strokeStyle='rgba(201,179,126,.86)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(ax,ay,52,0,7);ctx.stroke()}
+function drawParticles(){for(const q of parts){ctx.globalAlpha=Math.max(0,q.life*3);ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.x,q.y,q.size,0,7);ctx.fill();ctx.globalAlpha=1}}
+function drawVig(){let g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.46)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function rr(a,b,w,h,r){ctx.beginPath();ctx.moveTo(a+r,b);ctx.arcTo(a+w,b,a+w,b+h,r);ctx.arcTo(a+w,b+h,a,b+h,r);ctx.arcTo(a,b+h,a,b,r);ctx.arcTo(a,b,a+w,b,r);ctx.closePath()}
+
+document.getElementById('atk').ontouchstart=e=>{e.preventDefault();attack()};document.getElementById('atk').onmousedown=attack;document.getElementById('act').onclick=talk;document.getElementById('bag').onclick=openBag;document.getElementById('mapBtn').onclick=openMap;
+addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Space')attack();if(e.code==='KeyE')talk();if(e.code==='KeyB')openBag()});addEventListener('keyup',e=>keys.delete(e.code));
+function js(e){e.preventDefault();let t=e.changedTouches?e.changedTouches[0]:e;j.on=true;j.id=t.identifier??'m';ju(t.clientX,t.clientY)}
+function jm(e){if(!j.on)return;e.preventDefault();let arr=e.changedTouches?[...e.changedTouches]:[e],t=arr.find(v=>(v.identifier??'m')===j.id);if(t)ju(t.clientX,t.clientY)}
+function je(e){if(!j.on)return;e.preventDefault();j.on=false;j.dx=j.dy=0;stick.style.transform='translate(0,0)'}
+function ju(px,py){let r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,m=r.width*.32,dx=px-cx,dy=py-cy,l=Math.hypot(dx,dy);if(l>m){dx=dx/l*m;dy=dy/l*m}j.dx=dx/m;j.dy=dy/m;stick.style.transform=`translate(${dx}px,${dy}px)`}
+joy.addEventListener('touchstart',js,{passive:false});joy.addEventListener('touchmove',jm,{passive:false});joy.addEventListener('touchend',je,{passive:false});joy.addEventListener('touchcancel',je,{passive:false});joy.onmousedown=js;addEventListener('mousemove',jm);addEventListener('mouseup',je);document.body.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+</script>
+</body>
+</html>
